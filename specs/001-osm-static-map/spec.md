@@ -96,16 +96,18 @@ does not crash or hang.
 
 ### Edge Cases
 
-- **Extent much larger than the map can show** (e.g., thousands of km): the requested area exceeds
-  practical zoom limits — the tool renders the widest supported view (or reports the limit) rather
-  than failing silently.
+- **Extent much larger than the map can show** (e.g., thousands of km): if the requested area
+  produces a geographic bounding box that exceeds valid coordinate ranges, the tool **returns a clear
+  error** ("area too large to render") rather than rendering a misleading or empty image.
 - **Very small extent** (e.g., 0.05 km): the tool renders at the closest supported detail level.
-- **Center near the poles**: km-to-degrees conversion distorts near the poles (Mercator); the map is
-  still produced, with distortion accepted for this version.
-- **Area spanning the antimeridian** (near ±180° longitude): longitude wrapping is handled so the
-  request does not produce a corrupt or empty image, or is rejected with a clear message.
-- **Output resolution above the service maximum**: the tool clamps to, or reports, the maximum
-  allowed image dimensions.
+- **Center near the poles**: km-to-degrees conversion distorts near the poles (Mercator); for normal
+  extents the map is still produced with distortion accepted, but a center/extent that pushes the
+  bounding box outside valid latitude bounds is **rejected with a clear error**.
+- **Area spanning the antimeridian** (near ±180° longitude): a request whose bounding box would cross
+  ±180° is **rejected with a clear error** (out of scope for this version — antimeridian wrapping is a
+  future enhancement).
+- **Output resolution above the service maximum**: the tool **returns a clear error** naming the
+  maximum allowed image dimensions (it does not silently shrink the request).
 - **Unsupported style or format value**: the tool returns a clear error listing acceptable values
   rather than passing an invalid value downstream.
 
@@ -164,7 +166,6 @@ does not crash or hang.
 - **SC-002**: For a set of representative locations and extents, the rendered image's geographic
   coverage includes the full requested area centered on the requested point (verified by inspection
   against known landmarks), for at least 95% of cases.
-- **SC-003**: Under normal network conditions, a typical successful render returns within 5 seconds.
 - **SC-004**: 100% of a defined set of invalid inputs (out-of-range coordinates, non-positive
   dimensions, missing credential) produce a clear error message, and none crash or hang the server.
 - **SC-005**: Overriding a presentation parameter (style, format, or pixel size) produces a
@@ -172,6 +173,15 @@ does not crash or hang.
   location.
 - **SC-006**: Every optional parameter has a documented default, such that a caller can discover and
   use the tool without reading external documentation.
+
+(SC-004..SC-006 keep their original numbers; there is intentionally no SC-003 — see Non-Goals.)
+
+### Non-Goals
+
+- **Render latency (formerly SC-003)**: response time is dominated by the external rendering service
+  and the network, which this feature does not control. A hard latency target (e.g. "under 5 s") is
+  therefore **not** a verified success criterion — it is a soft expectation only, with no test or
+  benchmark task.
 
 ## Assumptions
 

@@ -13,8 +13,8 @@ The validated inputs to `render_static_map`. Fields map 1:1 to the tool paramete
 | `center_lon` | float | yes | — | −180 ≤ value ≤ 180 |
 | `width_km` | float | yes | — | > 0 |
 | `height_km` | float | yes | — | > 0 |
-| `width_px` | int | no | `800` | 1 ≤ value ≤ 2000 (provider ceiling; clamp-or-reject) |
-| `height_px` | int | no | `600` | 1 ≤ value ≤ 2000 |
+| `width_px` | int | no | `800` | 1 ≤ value ≤ 2000; over the provider ceiling → **reject with error** |
+| `height_px` | int | no | `600` | 1 ≤ value ≤ 2000; over the provider ceiling → **reject with error** |
 | `style` | str (enum) | no | `"osm-bright"` | one of the allowed Geoapify OSM styles |
 | `format` | str (enum) | no | `"png"` | one of `png`, `jpeg` |
 | `scale` | int (enum) | no | `1` | one of `1`, `2` (retina) |
@@ -39,8 +39,12 @@ Derived from `MapRenderRequest` by the pure `geometry` function; never supplied 
 | `max_lat` | float | north edge (`center_lat + Δlat`) |
 
 **Derivation** (see research.md §2): `Δlat = (height_km/2)/110.574`;
-`Δlon = (width_km/2)/(111.320·cos(center_lat))` with `cos(center_lat)` floored to avoid pole blow-up;
-longitudes normalized to [−180, 180]. Serialized for Geoapify as `rect:min_lon,min_lat,max_lon,max_lat`.
+`Δlon = (width_km/2)/(111.320·cos(center_lat))` with `cos(center_lat)` floored to avoid division by
+zero at the poles. Serialized for Geoapify as `rect:min_lon,min_lat,max_lon,max_lat`.
+
+**Range rejection**: if the derived box falls outside `lat ∈ [−90, 90]` or `lon ∈ [−180, 180]` — i.e.
+the extent is too large, or it crosses a pole or the antimeridian — the request is **rejected with a
+clear error** (no clamping, no longitude wrapping in this version).
 
 ## RenderedMapImage
 
@@ -66,9 +70,10 @@ Server configuration sourced from the environment (never hardcoded; FR-010).
 | Condition | Result |
 |-----------|--------|
 | Coordinate out of range / non-positive size / bad enum | validation error naming the field |
+| Requested pixels above provider ceiling | validation error naming the maximum (**reject**, no clamp) |
+| Derived box out of range (extent too large, or crosses pole/antimeridian) | validation error, no HTTP call |
 | Missing/empty `GEOAPIFY_API_KEY` | "configuration required" error, no HTTP call |
 | Provider `401`/`403` | "credential rejected" error |
 | Provider timeout / `5xx` / other non-success | "upstream render failed" error with status/detail |
-| Requested pixels above provider ceiling | clamp-or-reject with a clear message |
 
 In every error case the server continues running to serve the next request (FR-011).

@@ -32,8 +32,8 @@ error.
 
 **Size limits**: Geoapify caps image dimensions (free-tier caps are lower than paid). Exact current
 cap must be read from live docs at implementation time; we adopt a conservative validated ceiling of
-**2000 px** per side (pre-`scaleFactor`) and clamp-or-reject above it with a clear message (edge case
-in spec). This keeps us safely inside documented limits.
+**2000 px** per side (pre-`scaleFactor`) and **reject** requests above it with a clear message naming
+the maximum (decision A1 — no silent clamping). This keeps us safely inside documented limits.
 
 **Aspect-ratio behavior**: `area` is fit *inside* `width`×`height` preserving the Web-Mercator
 projection, so when the km aspect ratio differs from the pixel aspect ratio the rendered map covers
@@ -56,9 +56,11 @@ spherical approximation:
 **Rationale**: Simple, dependency-free, accurate to well under a percent for city-to-region scales.
 It is a pure function → ideal for direct unit tests (TDD).
 
-**Edge handling**: near the poles `cos(lat) → 0` inflates `Δlon`; clamp `cos(lat)` to a small floor
-and/or clamp resulting longitudes to [-180, 180]. Longitudes crossing ±180 are normalized. These are
-the spec's pole/antimeridian edge cases.
+**Edge handling** (decisions A2/A3, reject-not-wrap): near the poles `cos(lat) → 0` inflates `Δlon`;
+floor `cos(lat)` only to avoid division by zero. After deriving the box, if it falls outside
+`lat ∈ [−90, 90]` or `lon ∈ [−180, 180]` — extent too large, or crossing a pole/antimeridian — the
+request is **rejected with a clear error**. No longitude wrapping and no clamping in this version;
+antimeridian support is a future enhancement.
 
 **Alternatives considered**: geodesic libraries (`geographiclib`, `pyproj`) — rejected as YAGNI for
 v1; the spherical approximation is sufficient and adds no dependency.
@@ -97,9 +99,10 @@ complexity; `requests` — rejected to keep one HTTP library and because `respx`
 
 **Decision**:
 
-- **Unit tests** (pure, no network): `test_geometry.py` (bbox math, latitude scaling, pole/antimeridian
-  clamping), `test_models.py` (coord range, positive sizes, allowed style/format enums), and
-  `test_geoapify_params.py` (query params built from inputs, incl. `area` string and defaults).
+- **Unit tests** (pure, no network): `test_geometry.py` (bbox math, latitude scaling, cos-floor at
+  the poles), `test_models.py` (coord range, positive sizes, px ceiling reject, out-of-range/
+  antimeridian bbox reject, allowed style/format enums), and `test_geoapify_params.py` (query params
+  built from inputs, incl. `area` string and defaults).
 - **Integration test**: `test_render_tool.py` invokes the tool function with the Geoapify endpoint
   mocked via `respx`, asserting: (a) a valid call returns an `Image` with the mocked bytes and format;
   (b) overriding style/format/size changes the outgoing request; (c) invalid inputs and a missing key

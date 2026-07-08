@@ -37,7 +37,7 @@ within the multi-server monorepo.
 conditions (dominated by the upstream API round-trip); local CPU/serialization overhead negligible.
 
 **Constraints**: No hardcoded secrets — the Geoapify API key is read from `GEOAPIFY_API_KEY`. Output
-dimensions must respect the provider's maximum (validated/clamped). Base map only (no overlays) for
+dimensions must respect the provider's maximum (validated; over-ceiling requests rejected). Base map only (no overlays) for
 this feature.
 
 **Scale/Scope**: Single-user local tool. One MCP tool, ~5 small modules, unit + integration tests.

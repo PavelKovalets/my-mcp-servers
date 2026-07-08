@@ -67,10 +67,12 @@ Invoke the `render_static_map` tool from the client and confirm each outcome.
 | 4 | `center_lat=120, ...` | Clear validation error naming `center_lat` (valid −90…90); no image | US3, FR-009 |
 | 5 | `width_km=0, ...` | Clear validation error naming `width_km`; no image | US3, FR-009 |
 | 6 | Any valid call with `GEOAPIFY_API_KEY` unset | "configuration required" error; server still responds afterwards | US3, FR-010/11 |
+| 7 | Scenario 1 + `width_px=5000` | error naming the max pixel size; **rejected, not clamped**; no image | US3 (A1) |
+| 8 | `center_lat=0, center_lon=0, width_km=50000, height_km=50000` | "area too large to render" error; no HTTP call | US3 (A2) |
 
 ## Success signals
 
-- Scenario 1 returns an image within ~5 s under normal network conditions (SC-003).
-- Scenario 1 uses only the four core inputs (SC-001, SC-006).
+- Scenario 1 uses only the four core inputs (SC-001, SC-006). (Latency is a soft expectation only —
+  a non-goal, not a verified criterion.)
 - Scenarios 4–6 each return a clear message and the server keeps serving subsequent calls (SC-004).
 - Scenario 3 differs visibly from scenario 1 (SC-005).

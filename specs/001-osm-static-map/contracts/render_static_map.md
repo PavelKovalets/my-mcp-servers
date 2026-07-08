@@ -50,7 +50,9 @@ running.
 | Case | Message intent |
 |------|----------------|
 | `center_lat`/`center_lon` out of range | names the field and the valid range |
-| `width_km`/`height_km`/`width_px`/`height_px` ≤ 0 (or px over ceiling) | names the field and the rule |
+| `width_km`/`height_km`/`width_px`/`height_px` ≤ 0 | names the field and the rule |
+| `width_px`/`height_px` above the provider ceiling | names the maximum; **rejected, not clamped** |
+| extent too large, or box crosses a pole/antimeridian | states the area cannot be rendered; no HTTP call |
 | unknown `style`/`format`/`scale` | lists the accepted values |
 | `GEOAPIFY_API_KEY` missing/empty | states that configuration is required |
 | provider rejects the key (`401`/`403`) | states the credential was rejected |

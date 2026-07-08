@@ -1,9 +1,15 @@
 <!--
 SYNC IMPACT REPORT
 ==================
-Version change: (unversioned template) → 1.0.0
-Bump rationale: Initial ratification — template placeholders replaced with concrete
-                principles and governance. First adopted version.
+Version change: 1.0.0 → 1.1.0
+Bump rationale: MINOR — relaxed CI enforcement. "CI MUST enforce" is now "the four gates
+                MUST pass before a change lands on main; CI RECOMMENDED, may run locally"
+                (solo repo). Loosening is backward-compatible (stricter CI setups still
+                comply), so not a MAJOR incompatible redefinition. Touched: Principle I bullet,
+                Development Workflow gate bullet, Governance compliance line.
+                (v1.0.0 was the initial ratification.)
+Amendment templates check: no template changes needed — plan-template's Constitution Check is
+                resolved dynamically; tasks-template does not mention CI.
 
 Principles (initial set of 3, from the template's 5 slots):
   - I.  Code Quality               (was [PRINCIPLE_1_NAME])
@@ -39,8 +45,9 @@ Follow-up TODOs: none. Ratification date is the initial adoption date (2026-07-0
 Code MUST be readable by the next contributor without explanation.
 
 - Automated **formatting**, **linting**, and **type checking** MUST pass before any change
-  merges. The concrete tools are chosen per server during `/speckit-plan` and MUST run in
-  CI; a change that fails a gate is not mergeable.
+  lands on `main`. The concrete tools are chosen per server during `/speckit-plan`. Running
+  them in CI is RECOMMENDED but not required; on a solo repo they MAY be enforced locally
+  (e.g. a task or pre-commit hook). Either way, a change that fails a gate does not land.
 - Every function, module, and MCP tool/resource MUST have a single, clear responsibility,
   and names MUST reveal intent.
 - Public interfaces (MCP tool/resource/prompt definitions) MUST document their inputs,
@@ -113,8 +120,9 @@ the acceptance scenarios in each spec into an enforced contract rather than a ho
   the plan's Complexity Tracking table.
 - Task generation MUST place test tasks before their corresponding implementation tasks
   (Principle III); reviewers verify this ordering.
-- CI MUST enforce, as blocking gates: formatting, linting, type checking, and a green test
-  suite. A red gate blocks merge.
+- The four gates — formatting, linting, type checking, and a green test suite — MUST pass
+  before a change lands on `main`. They MAY run locally or in CI; CI enforcement is
+  RECOMMENDED once the project is shared. A failing gate blocks the change.
 
 ## Governance
 
@@ -128,9 +136,9 @@ the acceptance scenarios in each spec into an enforced contract rather than a ho
   - **MINOR** — a new principle or section is added, or existing guidance is materially
     expanded.
   - **PATCH** — clarifications, wording, or typo fixes with no change in meaning.
-- **Compliance**: every plan and pull request MUST verify adherence to these principles.
-  Unjustified complexity (Principle II) or missing tests (Principle III) block merge.
+- **Compliance**: every plan and change MUST verify adherence to these principles.
+  Unjustified complexity (Principle II) or missing tests (Principle III) block the change.
 - Runtime, agent-facing operating guidance lives in `CLAUDE.md` and must stay consistent
   with this constitution.
 
-**Version**: 1.0.0 | **Ratified**: 2026-07-07 | **Last Amended**: 2026-07-07
+**Version**: 1.1.0 | **Ratified**: 2026-07-07 | **Last Amended**: 2026-07-07
