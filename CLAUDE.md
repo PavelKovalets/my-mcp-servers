@@ -4,7 +4,25 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Repository status
 
-This repo is intended to hold one or more **MCP (Model Context Protocol) servers**, but no server code exists yet. Right now it contains only Spec Kit scaffolding (`.specify/`, `.claude/skills/`) and the standard GitHub **Python** `.gitignore` — Python is the anticipated implementation language for servers built here. There is therefore no build/lint/test command to document until the first feature is implemented; establish those as part of implementing feature 001 and record them here.
+This repo holds one or more **MCP (Model Context Protocol) servers**, each self-contained under `servers/<name>/` with its own `pyproject.toml` (Python, `uv`-managed). No shared uv workspace yet — add one only when a second server justifies it. Spec Kit scaffolding lives in `.specify/` and `.claude/skills/`.
+
+Servers:
+- **`servers/osm-static-map/`** — renders static OpenStreetMap images via the Geoapify Static Maps API (`render_static_map` tool). Spec: `specs/001-osm-static-map/`.
+
+### Per-server commands
+
+Run from the server directory (e.g. `servers/osm-static-map/`):
+
+```bash
+uv sync                      # create venv + lockfile, install deps
+uv run pytest                # tests (offline; HTTP is mocked with respx)
+uv run ruff format --check . # formatting gate
+uv run ruff check .          # lint gate
+uv run mypy src              # type-check gate
+uv run osm-static-map        # run the server over stdio
+```
+
+The four gates (format, lint, type-check, tests) must pass before a change lands on `main` (constitution v1.1.0 — locally is fine; CI is recommended, not required). `render_static_map` needs `GEOAPIFY_API_KEY` in the environment at runtime, but the test suite does not.
 
 ## How work happens here: Spec-Driven Development (SDD)
 
